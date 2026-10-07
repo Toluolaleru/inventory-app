@@ -34,6 +34,7 @@ public class App {
 		if (openAIService.isAIAvailable()) {
 			System.out.println("8. AI: Generate Sales Summary & Forecast");
 			System.out.println("9. AI: Generate Promotional Tagline for a Product");
+			System.out.println("10. AI: Low Stock & Restock Purchasing Advisor");
 		}
 		System.out.println("0. Exit");
 
@@ -51,10 +52,10 @@ public class App {
 		while (running) {
 			printMenu();
 
-			int maxOption = openAIService.isAIAvailable() ? 9 : 7;
+			int maxOption = openAIService.isAIAvailable() ? 10 : 7;
 
 			int choice = Util.getIntInRange("Enter your choice: ", 0, maxOption);
-			if (!openAIService.isAIAvailable() && (choice == 8 || choice == 9)) {
+			if (!openAIService.isAIAvailable() && (choice == 8 || choice == 10)) {
 				printWarning("Invalid choice. Please try again.");
 				continue;
 			}
@@ -70,6 +71,7 @@ public class App {
 				case 7 -> deleteProduct();
 				case 8 -> generateAISalesSummary();
 				case 9 -> generateAIPromoTagline();
+				case 10 -> generateAIRestockAdvice(); // Added case 10
 				case 0 -> {
 					running = false;
 					System.out.println("Exiting system. Goodbye!");
@@ -280,6 +282,21 @@ public class App {
 
 		openAIService.generateSalesSummary(sales);
 
+	}
+	//Added a new helper method for the AIRestock Advice feature
+	private static void generateAIRestockAdvice() {
+		if (!openAIService.isAIAvailable()) {
+			printWarning("AI features disabled. Please set API_KEY in .env.");
+			return;
+		}
+
+		List<Product> products = inventoryService.getAllProducts();
+		if (products.isEmpty()) {
+			printWarning("No products in inventory to analyze.");
+			return;
+		}
+
+		openAIService.generateRestockAdvice(products);
 	}
 
 	private static void initializeData() {
